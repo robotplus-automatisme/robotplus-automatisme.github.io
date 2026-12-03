@@ -1,3 +1,33 @@
+# Update — 3 December 2026 (Robotique title picture and home card: clean robot, no filigrane)
+
+Follow-up of the update below, as you asked: the clean robot stays, but the two Robotique files that are used as the title picture
+and as the card of the home page no longer carry the filigrane, like the title and home pictures of all the other categories.
+
+| File | Where | Size |
+|---|---|---|
+| `assets/photos/categories/robotplus.fr-robotique.jpg` | title picture of `solutions/robotique-industrielle.html` (and `og:image`) | 1400 x 1871 |
+| `assets/photos/categories/robotplus.fr-robotique-thumb.jpg` | card "Robotique" of the home page, `srcset` of the title picture | 800 x 1069 |
+
+- Both files were made again from the cleaned picture you sent, exactly as in the update below but **without the logo**. Same names, and the
+  same sizes as the other portrait title pictures and thumbnails (`retrofit-machines`, `tables-rotatives`: 1400 x 1871 and 800 x 1069).
+  JPEG progressive, no camera data, quality 80 for the title picture and 78 for the `-thumb`, which is what `tools/resize_photos.py`
+  uses for the thumbnails (the thumbnail of the update below had been saved at 80). Compared with the files of the update below, the title
+  picture is identical everywhere except in the area of the logo.
+- **Gallery photo 17 keeps its filigrane**, like all the photos of the galleries; it is unchanged.
+- `tools/watermark-2026-11-21.csv`: the two rows added by the update below were removed (134 rows again, all of them gallery photos).
+  The README no longer mentions an exception for the Robotique pictures.
+- The file names, the `width`/`height` of the pages, `tools/pages.json` and the 14 Robotique brochures are unchanged (the brochures
+  never had a filigrane), so no page and no PDF had to change.
+
+## Checks
+
+- `python3 -I tools/update_site.py --check`: 19 pages, 0 would change. `python3 -I tools/check_layout.py .`: 1568 page views (15 pages + home,
+  7 languages, 14 widths from 320 to 1920 px), 0 problems.
+- Date of the last update in the legal notice: 3 décembre 2026 (same day, so unchanged). `site.css` and its version stamp
+  (`?v=8dc2b948`) are unchanged.
+
+---
+
 # Update — 3 December 2026 (clean yellow robot: Robotique title picture, home card, gallery photo 17, brochures)
 
 One change asked on 3 December: the yellow FANUC robot of the Robotique picture had dark traces on it. The cleaned picture you
@@ -18,8 +48,8 @@ as the title picture and as gallery photo 17, so the same picture was changed in
 - **Filigrane on the three files**, as asked: the ROBOTPLUS logo centred, 70 % of the width (portrait picture), with exactly the
   same method and logo as the gallery photos of 21 November. Opacity 10 %: the cleaned picture is brighter (136 under the logo,
   before 118.8), so it is no longer in the "dark picture" group (13 %). Details in `tools/watermark-2026-11-21.csv` (row of photo 17
-  updated, two rows added). **The title and home pictures of the other categories still have no filigrane** (see README): tell
-  me if you want it everywhere, or removed from these two Robotique files.
+  updated). *Changed later the same day (see the update above): the filigrane was removed again from the title picture and the
+  home card, so that only gallery photo 17 keeps it.*
 - The file names, the `width`/`height` of the pages and `tools/pages.json` are unchanged, so no page had to change.
 
 ## Brochures: the 14 Robotique PDFs rebuilt (A4 and tri-fold, 7 languages)

@@ -79,8 +79,8 @@ needed. The commands below are run from this folder (Python 3 is enough; `resize
 - **Filigrane**: the photos of the galleries carry the ROBOTPLUS logo, centred, at 10 % or 13 % opacity (50 % of the
   width of the picture, 70 % for a portrait one). It is part of the JPEG file, so it cannot be switched off. A photo
   added with `resize_photos.py` does not get it automatically, and the unmarked photos are in the git history.
-  Details of each photo: `tools/watermark-2026-11-21.csv`. The title pictures and the homepage pictures have none, except
-  the Robotique ones (`robotplus.fr-robotique.jpg` and its `-thumb`), which carry it since 3 December 2026.
+  Details of each photo: `tools/watermark-2026-11-21.csv`. The title pictures and the homepage pictures (all the files of
+  `assets/photos/categories/`, Robotique included) have none.
 - **Brochures**: `python3 -I tools/brochures/make_brochures.py --originals "…/Photos site parent folder"` rebuilds the 112 PDFs (8 brochures,
   2 formats, 7 languages) of `assets/brochures/` from `tools/brochures/content/*.json` (French texts and photos) and
   `tools/brochures/translations/*.json` (the other languages). They do not follow the texts of the pages by themselves,

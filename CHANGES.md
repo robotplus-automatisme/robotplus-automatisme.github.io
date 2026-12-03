@@ -1,3 +1,48 @@
+# Update — 3 December 2026 (clean yellow robot: Robotique title picture, home card, gallery photo 17, brochures)
+
+One change asked on 3 December: the yellow FANUC robot of the Robotique picture had dark traces on it. The cleaned picture you
+sent (`Robot_FANUC_brillant_en_cellule_industrielle.png`, 1084 x 1451 px) replaces it everywhere it is used. It is the same shot
+as the title picture and as gallery photo 17, so the same picture was changed in all these places.
+
+## Website: 3 files, same names and same size in pixels as before
+
+| File | Where | Size |
+|---|---|---|
+| `assets/photos/categories/robotplus.fr-robotique.jpg` | title picture of `solutions/robotique-industrielle.html` (and `og:image`) | 1400 x 1871 |
+| `assets/photos/categories/robotplus.fr-robotique-thumb.jpg` | card "Robotique" of the home page, `srcset` of the title picture | 800 x 1069 |
+| `assets/photos/robotique-industrielle/17-robotplus.fr-robotique-17.jpg` | gallery of the Robotique page, photo 17 | 1197 x 1600 |
+
+- Because the new picture is smaller than the files it replaces, it was enlarged to the same size (1.29 x for the title picture,
+  1.10 x for the gallery photo; a very light sharpening after the enlargement), cropped by 2 or 3 pixels to reach the exact
+  size, then saved as JPEG quality 80 (progressive, no camera data), like the other photos.
+- **Filigrane on the three files**, as asked: the ROBOTPLUS logo centred, 70 % of the width (portrait picture), with exactly the
+  same method and logo as the gallery photos of 21 November. Opacity 10 %: the cleaned picture is brighter (136 under the logo,
+  before 118.8), so it is no longer in the "dark picture" group (13 %). Details in `tools/watermark-2026-11-21.csv` (row of photo 17
+  updated, two rows added). **The title and home pictures of the other categories still have no filigrane** (see README): tell
+  me if you want it everywhere, or removed from these two Robotique files.
+- The file names, the `width`/`height` of the pages and `tools/pages.json` are unchanged, so no page had to change.
+
+## Brochures: the 14 Robotique PDFs rebuilt (A4 and tri-fold, 7 languages)
+
+- The cover picture and photo 17 (the 4-photo grid of the tri-fold, the strip of the A4) show the clean robot, **without
+  filigrane**, at 220 dpi like before (lowest photo resolution of the 14 PDFs: 220 dpi).
+- Compared page by page with the previous PDFs: only the areas of these pictures changed, no text or layout moved.
+  The other 98 PDFs were not rebuilt (a rebuild adds about 70 MB to Git history), so the 14 are the only PDFs to commit.
+- The brochure builder reads its photos from your full-resolution originals. `tools/photo-sources.csv` now points the three
+  files above to `Photos site/Robotique/IMG_20250408_155610-clean.jpg` (the cleaned picture enlarged to 3472 x 4640 px, sent
+  with this update). Put it in your `Photos site/Robotique/` folder before the next rebuild; otherwise the script stops
+  (see `tools/brochures/README.md`).
+
+## Checks
+
+- `python3 tools/update_site.py --check`: 19 pages, 0 would change. `python3 -I tools/check_layout.py .`: 1568 page views (15 pages + home,
+  7 languages, 14 widths from 320 to 1920 px), 0 problems.
+- Date of the last update in the legal notice: 3 décembre 2026.
+- The version stamp of the stylesheet (`site.css?v=…`) was refreshed in the 19 pages: in the zip of 2 December it was still the one of an
+  earlier `site.css`, so a browser could have kept an old copy. `site.css` itself is unchanged since 2 December.
+
+---
+
 # Update — 2 December 2026 (taller photo frames, halfway between the old and a first taller try: 8 cards of the home page and title picture of every solution page)
 
 One change asked on 2 December: the photo frames were too horizontal. A first try (cards 3 : 2, header 432 px at 1440 px) was

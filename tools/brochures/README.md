@@ -65,6 +65,10 @@ updated automatically).
    Git keeps for good: rebuild only when a brochure has changed.**
 3. The photos are **not** taken from `assets/photos/` (they carry the filigrane) but from your full-resolution
    originals, the `Photos site/...` files listed in `tools/photo-sources.csv`, at 220 dpi in the PDF.
+   The yellow robot of the Robotique page (title picture, thumb and gallery photo 17) comes from the cleaned picture
+   `Photos site/Robotique/IMG_20250408_155610-clean.jpg` (3 December 2026), 3472 x 4640 px like the camera original it
+   replaces; keep that file in your `Photos site` folder, or a rebuild stops with "original photo missing". The builder
+   never enlarges a photo, so keep it at this size: a smaller file would give the Robotique brochures a lower resolution.
 4. `python3 tools/update_site.py` checks that every brochure linked from a page exists in the 7 languages. The links
    are written in French (`...-fr.pdf`) in the pages with `data-brochure="<name>-<format>"`; `assets/js/site.js`
    changes them to the language chosen by the visitor. The text of each link names the brochure, `Brochure A4 "Robotique"

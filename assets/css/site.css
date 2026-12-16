@@ -1,5 +1,5 @@
 /* ROBOT+ Automatisme — single stylesheet for every page.
-   Sections: base · header · home · solution pages · galleries · legal / 404 · footer · responsive */
+   Sections: base · header · home · solution pages · galleries · legal / 404 · contact page · footer · responsive */
 
 :root{
   --yellow:#ffea00;
@@ -199,6 +199,55 @@ main img{color:transparent}
 .legal-note{display:block;background:#f4f5f4;border-left:3px solid var(--yellow);padding:10px 14px;margin:0 0 24px;font-size:14px}
 .legal-note:empty{display:none}
 .error-page .yellow-button{margin-top:28px}
+
+/* ---------- contact page (contact.html): form card on the left, details on the right ---------- */
+.contact-main{max-width:1180px;margin:auto;padding:55px 30px 70px}
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:45px;align-items:start}
+.contact-card{background:#fff;border-top:3px solid var(--yellow);padding:34px 38px 40px}
+.contact-card [hidden]{display:none!important}
+.contact-card h2{font-family:var(--head-font);font-size:29px;margin:0 0 16px}
+.contact-card h2:before{content:"";display:inline-block;width:10px;height:25px;background:var(--yellow);transform:skew(-18deg);margin-right:13px;vertical-align:-4px}
+.contact-card .lead{margin:0 0 24px}
+.form-note{margin:0 0 18px;font-size:13px;color:#586166}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
+.form-wide{grid-column:1/-1}
+.form-field label{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.form-field .req{color:#b3261e}
+.form-field input,.form-field select,.form-field textarea{display:block;width:100%;padding:12px 13px;border:1px solid #b4bcc0;border-radius:0;background:#fff;font:inherit;font-size:15px;line-height:1.35;color:var(--ink);scroll-margin-top:120px}
+.form-field textarea{min-height:160px;resize:vertical}
+.form-field select{padding-right:40px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23172127' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:12px 8px}
+.form-field input:hover,.form-field select:hover,.form-field textarea:hover{border-color:#7d878c}
+.form-field input:focus-visible,.form-field select:focus-visible,.form-field textarea:focus-visible{outline:2px solid var(--dark);outline-offset:2px;border-color:var(--dark)}
+.form-field [aria-invalid="true"]{border-color:#b3261e;box-shadow:inset 4px 0 0 #b3261e}
+.field-error{margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.4;color:#b3261e}
+.hp-field{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.form-privacy{margin:22px 0 0;font-size:13px;line-height:1.6;color:#586166}
+.form-privacy a{color:var(--ink);font-weight:700}
+.form-actions{margin-top:22px}
+.form-actions .yellow-button{border:0;font-family:inherit;cursor:pointer}
+.form-actions .yellow-button[aria-disabled="true"]{opacity:.6;cursor:progress}
+.form-actions .yellow-button[aria-disabled="true"]:hover{background:var(--yellow)}
+.form-status{margin:16px 0 0;font-size:14px;color:#3e474d}
+.form-error{margin:16px 0 0;padding:12px 15px;background:#fdecea;border-left:3px solid #b3261e;font-size:14px;line-height:1.5;color:#7a1a14}
+.form-success{scroll-margin-top:110px}
+.form-success:focus{outline:none}
+.contact-info{background:var(--dark);color:#fff;padding:26px 26px 28px}
+.contact-info h3{font-family:var(--head-font);font-size:22px;margin:0}
+.contact-info h3:after{content:"";display:block;width:25px;height:3px;background:var(--yellow);margin-top:8px}
+.contact-info p{display:flex;gap:12px;align-items:flex-start;margin:20px 0 0;font-size:14px;line-height:1.5}
+.contact-info .footer-icon{flex:0 0 24px}
+.contact-info a[href^="tel:"]{line-height:24px}
+@media(max-width:900px){
+  .contact-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media(max-width:720px){
+  .contact-main{padding:32px 18px 50px}
+  .contact-card{padding:26px 20px 30px}
+  .contact-card h2{font-size:26px}
+  .form-grid{grid-template-columns:minmax(0,1fr);gap:18px}
+  .form-field input,.form-field select,.form-field textarea{scroll-margin-top:108px}
+  .form-success{scroll-margin-top:98px}
+}
 
 /* ---------- footer ---------- */
 .footer{background:#0c1419;color:#fff}

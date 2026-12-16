@@ -19,6 +19,16 @@
       ]
     },
     {
+      "file": "contact.html",
+      "id": "contact",
+      "nav": "contact",
+      "description": "Contactez ROBOTPLUS à Marnaz (Haute-Savoie) : formulaire de contact pour vos questions, vos projets et vos demandes de devis en robotique, contrôle et machines spéciales.",
+      "image": "assets/photos/home/robotplus.fr-automatisme.jpg",
+      "scripts": [
+        "assets/js/contact.js"
+      ]
+    },
+    {
       "file": "solutions/robotique-industrielle.html",
       "id": "robotique-industrielle",
       "nav": "solutions",

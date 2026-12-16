@@ -8,11 +8,12 @@ GitHub publishes them as they are. Opening `index.html` from the disk also works
 
 | What | Where |
 |---|---|
-| Pages | `index.html`, `solutions/*.html`, `mentions-legales.html`, `politique-confidentialite.html`, `404.html` |
+| Pages | `index.html`, `contact.html`, `solutions/*.html`, `mentions-legales.html`, `politique-confidentialite.html`, `404.html` |
 | Texts in French | written in the pages themselves (`index.html`, `solutions/*.html`, …) |
 | Texts in English, Italian, German, Spanish, Portuguese and Romanian | `assets/js/i18n.js` |
 | Styles of all pages | `assets/css/site.css` |
 | Menu, language switch, photo galleries | `assets/js/site.js` |
+| Contact form | `contact.html` (the page), `assets/js/contact.js` (sending), `assets/css/site.css` (section "contact page"); set-up in *Contact form* below |
 | Photos (web size) | `assets/photos/<page>/` (galleries), `assets/photos/categories/` (page headers and cards), `assets/photos/home/` |
 | PDF brochures (A4 and tri-fold, 7 languages) | `assets/brochures/`; the brochures are built by `tools/brochures/` (see its `README.md`) |
 | Shared head / header / footer, list of pages, maintenance scripts | `tools/` (kept in the repository, not published) |
@@ -45,10 +46,11 @@ needed. The commands below are run from this folder (Python 3 is enough; `resize
   application, copy one `<li>` of the box and give it a new key (`page.<name>.card1.item9`) or remove its `data-i18n`.
 - **Contact strip** (black band *Un projet lié à cette solution ?*): it is on the 15 pages of `solutions/`: under the
   photo gallery (after `<!-- gallery:end -->`) on the 14 category and sub-pages, and under the 7 tiles on the page with the
-  tiles. Its yellow *Nous contacter →* button is a `mailto:robotplus@robotplus.fr` link, like the *Nous contacter* button of
-  the home page. The two texts use the keys `common.project_question` and `common.contact_button`, shared by all these
-  pages. To change the address, search for `mailto:robotplus@robotplus.fr` in `index.html` and in `solutions/` (the footer
-  of every page also has it as a `mailto:` link, in `tools/partials/footer.html`).
+  tiles. Its yellow *Nous contacter →* button opens the contact form (`../contact.html?solution=<page>`: the *Sujet* of the
+  form is already set to the domain of the page; the 7 sub-pages of *Alimentations, convoyage, stockage* all choose that
+  domain), like the *Nous contacter* button of the home page (`contact.html`). The two texts use the keys
+  `common.project_question` and `common.contact_button`, shared by all these pages. The e-mail address of ROBOTPLUS is not
+  written anywhere on the site (see *Contact form* below).
 - **Page with the tiles** (`solutions/alimentation-convoyage-stockage.html`): the text above the 7 tiles is in
   `<div class="hub-intro">`: two paragraphs, the lead-in sentence *Découvrez nos sept domaines de compétences :*, a
   `<ul class="bullet-list">` with one item per tile (the title of the tile in bold, then its purpose) and a closing
@@ -103,6 +105,52 @@ needed. The commands below are run from this folder (Python 3 is enough; `resize
 
 `tools/photo-sources.csv` lists which original photo each web photo comes from.
 `tools/picture-renames-2026-11-18.csv` lists the old and new file name of each picture renamed on 18 November 2026.
+
+## Contact form
+
+The e-mail address of ROBOTPLUS is written **nowhere** on the site, so that robots cannot collect it: the *Contact* entry of
+the menu, the *Formulaire de contact* line of the footer and every *Nous contacter* button lead to `contact.html`, a page
+with a form (name, company, e-mail, telephone, subject, message). The form is sent with [Web3Forms](https://web3forms.com)
+(free plan), which e-mails it to ROBOTPLUS. The address is attached to an **access key** on their side; the key is the only
+thing written in the site (`assets/js/contact.js`). It is not a secret: all it allows is to send a message to ROBOTPLUS, like
+the form itself.
+
+**The access key.** `assets/js/contact.js` holds the key that Web3Forms gave for the ROBOTPLUS mailbox (set on 16 December 2026).
+To receive the messages at another address, or to replace a key that robots abuse (anybody can read the key in the script and post
+to it), get a new one (nobody but the owner of the mailbox can):
+
+1. On https://web3forms.com type the address that must receive the messages and validate. Web3Forms sends the new access key
+   to that address, within a minute.
+2. In `assets/js/contact.js` replace the old key (first lines of the file, `accessKey`) by the new one, keeping the quotes.
+3. Run `python3 tools/update_site.py` (it refreshes the version stamps of the pages), then `python3 tools/update_site.py --check`.
+   Commit and push as usual.
+4. On the published site, send yourself a message. The first ones may arrive in the spam folder: mark them *not spam*.
+
+If the key is empty or is the text `YOUR_ACCESS_KEY_HERE`, the form shows its *could not be sent* message (with the telephone number),
+sends nothing, and `python3 tools/update_site.py --check` reports it.
+
+**How it works**
+
+- The page is plain HTML. The form has no `action`: the script `assets/js/contact.js` checks the four required fields
+  (name, e-mail, subject, message of 10 characters at least) and sends them to Web3Forms. A robot that posts forms without
+  running JavaScript finds nothing to post to. A hidden field (`rp-confirm`) is a trap: when it is filled in, the script
+  pretends everything went well and sends nothing. Web3Forms also filters spam on its side.
+- Every text of the form, error messages and confirmation included, is an element of `contact.html` with its own `data-i18n` key
+  (`contact.*`), so French is written in the page and the six translations are in `assets/js/i18n.js`, like everywhere else.
+  The script only shows or hides these elements.
+- The *Sujet* list holds the 8 domains (the titles of the cards of the home page) and *Autre demande*. The French text of the
+  option is what is written in the e-mail (*Site ROBOTPLUS — Robotique — <name>*): `python3 tools/update_site.py --check`
+  verifies that the `value` of each option is the same as its text. To add a domain, add an `<option>` with
+  `data-solution="<name of the page>"` (the contact strips use it) and a key `card.<name>.title`.
+- Free plan of Web3Forms: 250 messages a month, no restriction of the key to a domain (that one is in the paid plans). Against
+  more spam: Web3Forms offers hCaptcha on the free plan (the widget has to be added to `contact.html` and its answer sent with the
+  message: see https://docs.web3forms.com), or ask for a new key and replace the old one.
+- `python3 tools/update_site.py --check` also reports an e-mail address or a `mailto:` link written in a page, a script or
+  a stylesheet, so that nobody puts the address back by mistake.
+- The legal notice and the privacy policy describe the form and name Web3Forms as a recipient of the messages (§ 4 of the
+  policy). If another service is chosen one day, change these two pages.
+- **Not changed**: the 112 PDF brochures of `assets/brochures/` and `tools/brochures/make_brochures.py` still print the former
+  address (`tools/brochures/README.md`), and so do the earlier commits of the repository (the repository is public).
 
 ## Publishing
 

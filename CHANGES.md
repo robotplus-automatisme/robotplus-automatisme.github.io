@@ -1,3 +1,103 @@
+# Update — 16 December 2026 (contact form instead of the e-mail address)
+
+As you asked: the e-mail address is no longer written anywhere on the website, and *Contact* / *Nous contacter* open a contact form whose
+messages reach the ROBOTPLUS mailbox. Nobody can write to the address directly any more, which should reduce the spam. Only the website was
+changed: the document templates, the mailing files and the 112 PDF brochures were not touched.
+
+## What visitors see
+
+- **New page `contact.html`** (*Nous contacter*, in the 7 languages), with the same header and footer as the other pages: a form with
+  *Nom et prénom* \*, *Société*, *E-mail* \*, *Téléphone*, *Sujet* \* (the 8 domains of the home page cards, then *Autre demande*) and
+  *Message* \*, and a yellow *Envoyer le message* button. The address of the company and its telephone number are shown next to the form.
+  A missing or wrong field is explained under the field, in the language of the page, and the visitor is taken back to it. When the message
+  is sent, a *Message envoyé* panel replaces the form. If it cannot be sent, the form keeps what was typed and the message gives the
+  telephone number.
+- **Everything that showed the address or said "Nous contacter" now leads to this page**: the *Contact* entry of the menu (it used to scroll
+  down to the footer; the *En savoir plus* button of the home page still does), the e-mail line of the company box of the home page and of
+  the footer of every page (now *Formulaire de contact*), the *Nous contacter* button of the home page, and the yellow button of the black
+  band *Un projet lié à cette solution ?* on the 15 pages of `solutions/`. That last button also chooses the *Sujet*: the domain of the page
+  the visitor comes from (the 7 sub-pages of *Alimentations, convoyage, stockage* choose that domain; *Contrôle laser* has its own).
+- **The address is written nowhere in the published pages, scripts and stylesheets**, so robots that collect addresses from the pages find
+  nothing there (the PDF brochures still print it: see *Not changed*).
+
+## How the message reaches you
+
+- The page is sent with **Web3Forms** (free plan), a service that e-mails the form to ROBOTPLUS. The address is attached to an *access key*
+  on their side; only that key is written in the site (`assets/js/contact.js`). The key is not a secret: it only allows to send a message
+  to ROBOTPLUS, like the form itself.
+- The e-mail you receive is titled *Site ROBOTPLUS — <sujet> — <nom>* and holds the name, company, e-mail, telephone, subject, message and
+  the language of the page. Web3Forms uses the visitor's e-mail as *reply to*, so *Reply* should answer the visitor (to confirm with the
+  first test message).
+- **Against spam**: the form has no `action` and works only through the script (robots that post forms without running JavaScript find
+  nothing to post to); a hidden field catches the robots that fill in every field (the script then pretends it worked and sends
+  nothing); Web3Forms filters spam on its side. Hardening options (hCaptcha, restriction to the domain) are in the README, *Contact form*.
+- Free plan: **250 messages a month**.
+
+## The access key (set)
+
+The key that Web3Forms gave you for the ROBOTPLUS mailbox is in the first lines of `assets/js/contact.js`, so the form is ready to send.
+No real message could be sent from the place where the site was prepared (the service cannot be reached from there), so **the first
+real message is the test**: after publishing, send yourself one from the contact page and check that it arrives in the ROBOTPLUS
+mailbox (the first ones may be in the spam folder) and that *Reply* answers the visitor. To change the mailbox or to replace the key,
+see the README, *Contact form*.
+
+## Legal notice and privacy policy (to read)
+
+- *Mentions légales*: the *E-mail* line of the publisher became *Contact : formulaire de contact du site* (the telephone number stays); the
+  *Données personnelles* paragraph describes the form and names Web3Forms; the cookies paragraph says that sending the form sets no cookie.
+  Date of the page: 16 décembre 2026.
+- *Politique de confidentialité*: § 1 (contact), § 2 (data entered in the form, company and telephone optional), § 4 (Web3Forms,
+  Web3Creative, India, servers in the United States, technical sub-processors, transfers under the standard contractual clauses that
+  the provider says it applies), § 5 (the provider may keep a temporary copy under its own policy: its documents give two different
+  durations, so none is stated), § 6 (no cookie), § 7 (rights exercised through the form, subject *Autre demande*, or by post).
+  Date of the page: 16 décembre 2026. These two texts are a proposal: read them, and check with your adviser that a form plus a telephone
+  number is enough for the contact means that the legal notice must give.
+
+## Files
+
+| File | Change |
+|---|---|
+| `contact.html` | new page |
+| `assets/js/contact.js` | new: checks and sends the form (`?v=ef16829e`); the access key is in its first lines |
+| `assets/css/site.css` | new section *contact page* (`?v=4318bd2e`) |
+| `assets/js/i18n.js` | 25 new keys `contact.*`, `common.contact_form`, `page.contact.title`, with the 6 translations (`?v=4808ec51`) |
+| `index.html`, `404.html`, `solutions/*.html` (15) | menu, footer and buttons lead to the form; no address left |
+| `mentions-legales.html`, `politique-confidentialite.html` | texts above |
+| `tools/partials/header.html`, `footer.html`, `scripts.html`, `tools/pages.json` | the shared parts follow; `contact.html` is a page of the list (it may load its own script) |
+| `tools/update_site.py`, `tools/check_layout.py` | new checks (see *For maintenance*); the layout check includes the contact page |
+| `README.md` | new section *Contact form*; the *Contact strip* paragraph follows |
+| `CHANGES.md` | this entry; the address is no longer written in the four older entries that quoted it |
+
+## Not changed, to know
+
+- **The 112 PDF brochures** of `assets/brochures/` still print the former address (as asked, they were not touched). So does
+  `tools/brochures/make_brochures.py` (`'email'`): a rebuild of the brochures would print it again, and adds about 70 MB to the Git
+  history. If you want the brochures to show the site address instead, it is a separate update.
+- **The repository is public**: the address stays visible in the earlier commits and in the brochures. The site itself no longer shows it.
+- The *document templates* (Word, Excel) and the mailing files are outside this repository and were not touched.
+
+## For maintenance
+
+- `python3 tools/update_site.py --check` now also reports an e-mail address or a `mailto:` link written in a page, a script or a stylesheet,
+  an unset access key, and a *Sujet* option whose value differs from its French text. `tools/pages.json` accepts `"scripts": [...]` for
+  a page that needs its own script (`contact.html`).
+- `tools/check_layout.py` includes `contact.html`.
+
+## Checks
+
+- `python3 -I tools/update_site.py --check`: 20 pages, 0 would change, nothing reported (the access key is set).
+- `python3 -I tools/check_layout.py .`: 1666 page views (17 pages, 7 languages, 14 widths from 320 to 1920 px), 0 problems.
+- The form was tried in Chromium with the Web3Forms service simulated (nothing was really sent): 101 checks. They cover
+  the four required fields, the hidden field, the content of the message sent (name, e-mail, subject, message with its line breaks,
+  language), success, refusal by the service, HTML error, network failure and slow service (message, form kept, retry), the key not set,
+  the subject chosen by each of the 15 contact bands, the keyboard order, the 47 texts of the page in each of the 7 languages (compared
+  with `i18n.js`), the position of the field after an error under the sticky header, and the accessibility tool axe-core (WCAG 2.2 AA and
+  best practices) on the page with errors, with the failure message and with the success panel: 0 violations.
+- Search of the published files for an e-mail address or `mailto:`: none.
+- Date of the legal notice: 16 décembre 2026 (the policy carries the same date).
+
+---
+
 # Update — 3 December 2026 (Robotique title picture and home card: clean robot, no filigrane)
 
 Follow-up of the update below, as you asked: the clean robot stays, but the two Robotique files that are used as the title picture
@@ -199,7 +299,7 @@ cover photo of the brochures.
 
 ## Alimentations, convoyage, stockage: contact strip on the page with the tiles
 
-- The black band *Un projet lié à cette solution ?* with the yellow *Nous contacter →* button (a `mailto:robotplus@robotplus.fr`
+- The black band *Un projet lié à cette solution ?* with the yellow *Nous contacter →* button (a `mailto:<contact address>`
   link) is now on the page with the 7 tiles (`solutions/alimentation-convoyage-stockage.html`), the only page of `solutions/`
   that did not have it. It is the last element of the page, **under the tiles**, with the same markup, the same two
   translation keys (`common.project_question`, `common.contact_button`) and the same look as on the 14 other pages: nothing
@@ -298,7 +398,7 @@ the sub-pages: see **Contact strip** below.
   for instance `https://robotplus-automatisme.github.io/solutions/robotique-industrielle.html#de`. All 112 QR codes were
   decoded, and each address was opened in a browser (right page, right language). If the site ever gets a domain of its
   own that keeps the path, change `SITE_URL` in `tools/brochures/make_brochures.py` and rebuild.
-- **E-mail**: `robotplus@robotplus.fr` replaces `robotplus@orange.fr` on the brochures and on the site (footer of
+- **E-mail**: `<contact address>` replaces `robotplus@orange.fr` on the brochures and on the site (footer of
   every page, home page, legal notice, privacy policy).
 - **Texts and translations**: the French texts are those of the 23 November brochures, now in
   `tools/brochures/content/<page name>.json`. The six translations (`tools/brochures/translations/*.json`, 116
@@ -347,7 +447,7 @@ the sub-pages: see **Contact strip** below.
 **Site**, same kind of problems found with the new script `tools/check_layout.py` (see *For maintenance*):
 
 - **Home page, "Une solution sur mesure pour chaque projet"**: the *Nous contacter* button is now a `mailto:
-  robotplus@robotplus.fr` link, and the diagonal between the text and the photo is a real 18° yellow band that follows the
+  <contact address>` link, and the diagonal between the text and the photo is a real 18° yellow band that follows the
   cut of the photo (before: a short vertical piece). On phones the small yellow marker no longer overlaps the title.
 - **Category and sub pages** (header with the title): the yellow slash overlapped or touched the line *MARNAZ · HAUTE-SAVOIE
   · FRANCE* in every window narrower than about 1100 px. The slash is now placed from the text (width + slant + 10 px,
@@ -387,7 +487,7 @@ The date of `politique-confidentialite.html` (changed because its e-mail address
 ## Contact strip
 
 - **The *Nous contacter →* button of the black band *Un projet lié à cette solution ?* now opens an e-mail**
-  (`mailto:robotplus@robotplus.fr`), like the *Nous contacter* button of the home page. On the 7 category pages (*Robotique*,
+  (`mailto:<contact address>`), like the *Nous contacter* button of the home page. On the 7 category pages (*Robotique*,
   *Machines de contrôle*, *Contrôle laser*, *Machines spéciales*, *Rétrofit machines*, *Lavage, dewatering, dégraissage*,
   *Postes de travail*) it used to scroll down to the footer.
 - **The band was missing on the 7 sub-pages of *Alimentations, convoyage, stockage*** (`bols-vibrants`, `tremies`,

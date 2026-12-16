@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Layout check of the website in a real browser (Playwright, Chromium).
 
-For every page (the home page and the 14 pages of solutions/), every language and every window width it checks:
+For every page (the home page, the contact page and the pages of solutions/), every language and every window width it checks:
   - the yellow slashes (header of the home page, header of the category and sub pages, small markers of the home page,
     diagonal band of "Une solution sur mesure pour chaque projet") against the text lines next to them: the distance
     must not be smaller than MIN_GAP (6 px, 2 px for the small markers). The polygon of a slash is computed from the CSS,
@@ -162,7 +162,7 @@ def main():
     ap.add_argument('--all', action='store_true', help='print every problem, not only the first 60')
     a = ap.parse_args()
     root = os.path.abspath(a.site)
-    pages = ['index.html'] + sorted(os.path.relpath(p, root) for p in glob.glob(root + '/solutions/*.html'))
+    pages = ['index.html', 'contact.html'] + sorted(os.path.relpath(p, root) for p in glob.glob(root + '/solutions/*.html'))
     if a.pages:
         pages = [p for p in pages if any(k in p for k in a.pages.split(','))]
     widths = [int(w) for w in a.widths.split(',')] if a.widths else ([390, 768, 1100, 1440] if a.quick else WIDTHS)

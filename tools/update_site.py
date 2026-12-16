@@ -13,6 +13,9 @@ This script is only needed for the parts that are shared between pages. For ever
   * reports missing translations, a key used with two different French texts, and links to missing files;
   * checks the brochure links: the 7 PDFs exist, and the label of each link names its brochure, Brochure A4 "<title of its card
     on the home page>" (PDF), in every language (keys brochure.<name>.a4 and brochure.<name>.fold);
+  * checks that no e-mail address and no mailto: link is written in a published page, script or stylesheet (visitors write
+    through the contact form, contact.html; the PDF brochures are not examined), that the access key of that form is set in
+    assets/js/contact.js (README.md, "Contact form") and that the options of its subject list are written correctly;
   * with --legal-date (or --legal-date=YYYY-MM-DD) writes today's date (or that date) in the "Dernière mise à jour" line of
     the legal notice (mentions-legales.html). Do it every time a new version of the site is published; without the option,
     the script reports an error when that date is older than the latest entry of CHANGES.md.
@@ -315,6 +318,51 @@ def legal_date():
                             'run  python3 tools/update_site.py --legal-date  (the date of the legal notice follows every new version of the site)')
 
 
+# ---- the e-mail address of ROBOTPLUS is written nowhere on the site: visitors use the contact form (contact.html)
+EMAIL = re.compile(r'mailto:|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}', re.I)
+NOT_PUBLISHED = ('tools', 'node_modules', '_site')        # README.md, CHANGES.md and _config.yml are not published either
+
+
+def check_no_email():
+    """No e-mail address and no mailto: link in a published text file (pages, scripts, stylesheets). To bring an address back
+    on purpose, delete this check and its call in main()."""
+    for folder, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in NOT_PUBLISHED and not d.startswith('.')]
+        for name in sorted(files):
+            if not name.lower().endswith(('.html', '.js', '.css', '.json', '.xml', '.txt', '.svg')):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding='utf-8', errors='replace') as fh:
+                found = sorted({m.group(0) for m in EMAIL.finditer(fh.read())})
+            if found:
+                problems.append(f'{os.path.relpath(path, ROOT)}: contains an e-mail address or a mailto: link ({", ".join(found)}); '
+                                'the site uses the contact form instead (contact.html)')
+
+
+# ---- the contact form (contact.html + assets/js/contact.js) takes the place of the e-mail address
+CONTACT_PAGE, CONTACT_JS, KEY_PLACEHOLDER = 'contact.html', 'assets/js/contact.js', 'YOUR_ACCESS_KEY_HERE'
+
+
+def check_contact_form():
+    """The form needs its access key (README.md, "Contact form"), and the value of each option of its subject list must be the
+    French text of that option, because it is what the e-mail received by ROBOTPLUS says."""
+    page, script = os.path.join(ROOT, CONTACT_PAGE), os.path.join(ROOT, CONTACT_JS)
+    if not os.path.exists(page):
+        return
+    if not os.path.exists(script):
+        problems.append(f'{CONTACT_PAGE}: {CONTACT_JS} is missing')
+    else:
+        m = re.search(r"accessKey:\s*'([^']*)'", read(script))
+        key = m.group(1).strip() if m else ''
+        if not key or key == KEY_PLACEHOLDER:
+            problems.append(f'{CONTACT_JS}: the access key of the contact form is not set yet (README.md, "Contact form"); '
+                            'until it is, the form cannot send anything')
+    for m in re.finditer(r'<option\b([^>]*)>(.*?)</option>', read(page), re.S):
+        value = re.search(r'\svalue="([^"]*)"', m.group(1))
+        if value and value.group(1) and html.unescape(value.group(1)) != plain(m.group(2)):
+            problems.append(f'{CONTACT_PAGE}: option value="{value.group(1)}" must be the French text of the option ("{plain(m.group(2))}")')
+
+
 def main():
     legal_date()
     config = json.loads(read(os.path.join(TOOLS, 'pages.json')))
@@ -372,6 +420,8 @@ def main():
             'preload': preload,
             'active_home': ' class="active"' if page.get('nav') == 'home' else '',
             'active_solutions': ' class="active"' if page.get('nav') == 'solutions' else '',
+            'active_contact': ' class="active"' if page.get('nav') == 'contact' else '',
+            'extra_scripts': ''.join(f'\n<script src="{prefix}{src}?v={version(src)}"></script>' for src in page.get('scripts', [])),
             'logo_w': str(logo[0]), 'logo_h': str(logo[1]), 'map_w': str(francemap[0]), 'map_h': str(francemap[1]),
         })
         original = originals[file]
@@ -392,6 +442,9 @@ def main():
             if not CHECK_ONLY:
                 with open(os.path.join(ROOT, file), 'w', encoding='utf-8') as fh:
                     fh.write(out)
+
+    check_no_email()
+    check_contact_form()
 
     # 4. report
     folder = os.path.join(ROOT, 'assets', 'brochures')

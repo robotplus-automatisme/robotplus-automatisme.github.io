@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=4318bd2e">
+<link rel="stylesheet" href="assets/css/site.css?v=7146c557">
 <!-- /shared:head -->
 </head>
 <body class="page-solution page-contact" data-page="contact" data-root="">
@@ -109,7 +109,16 @@
           </div>
         </div>
         <div class="hp-field" aria-hidden="true"><label for="cf-confirm">Leave this field empty</label><input id="cf-confirm" name="rp-confirm" type="text" tabindex="-1" autocomplete="off"></div>
-        <p class="form-privacy" data-i18n="contact.privacy">Les informations saisies sont utilisées uniquement pour répondre à votre demande. Pour en savoir plus et exercer vos droits, consultez la <a href="politique-confidentialite.html">politique de confidentialité</a>.</p>
+        <div class="captcha-field">
+          <p class="captcha-label" id="cf-captcha-label"><span data-i18n="contact.captcha">Contrôle anti-spam</span> <span class="req" aria-hidden="true">*</span></p>
+          <div class="captcha-box" id="cf-captcha-box" role="group" aria-labelledby="cf-captcha-label" tabindex="-1">
+            <!-- hCaptcha, free plan of Web3Forms: assets/js/contact.js loads https://web3forms.com/client/script.js, which finds this element and shows the check (README.md, "Contact form") -->
+            <div class="h-captcha" data-captcha="true" data-callback="rpCaptchaChanged" data-expired-callback="rpCaptchaChanged" data-error-callback="rpCaptchaChanged"></div>
+          </div>
+          <p class="field-error" id="cf-captcha-err" data-i18n="contact.err.captcha" hidden>Merci de valider le contrôle anti-spam ci-dessus avant d’envoyer votre message.</p>
+          <p class="form-error" id="cf-captcha-missing" data-i18n="contact.captcha_missing" hidden>Le contrôle anti-spam ne s’est pas (encore) affiché. Patientez quelques secondes ; s’il n’apparaît pas, autorisez-le dans votre bloqueur de contenu puis rechargez la page, ou appelez-nous au +33 4 50 96 38 28.</p>
+        </div>
+        <p class="form-privacy" data-i18n="contact.privacy">Les informations saisies sont utilisées uniquement pour répondre à votre demande. Le contrôle anti-spam est assuré par hCaptcha. Pour en savoir plus et exercer vos droits, consultez la <a href="politique-confidentialite.html">politique de confidentialité</a>.</p>
         <div class="form-actions">
           <button class="yellow-button" type="submit"><span data-i18n="contact.submit">Envoyer le message</span> <b>→</b></button>
         </div>
@@ -156,9 +165,9 @@
 </footer>
 <!-- /shared:footer -->
 <!-- shared:scripts -->
-<script src="assets/js/i18n.js?v=4808ec51"></script>
+<script src="assets/js/i18n.js?v=262b9298"></script>
 <script src="assets/js/site.js?v=da405c1d"></script>
-<script src="assets/js/contact.js?v=ef16829e"></script>
+<script src="assets/js/contact.js?v=3e22a397"></script>
 <!-- /shared:scripts -->
 </body>
 </html>

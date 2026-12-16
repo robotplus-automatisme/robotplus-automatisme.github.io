@@ -345,7 +345,8 @@ CONTACT_PAGE, CONTACT_JS, KEY_PLACEHOLDER = 'contact.html', 'assets/js/contact.j
 
 def check_contact_form():
     """The form needs its access key (README.md, "Contact form"), and the value of each option of its subject list must be the
-    French text of that option, because it is what the e-mail received by ROBOTPLUS says."""
+    French text of that option, because it is what the e-mail received by ROBOTPLUS says. The anti-spam check (hCaptcha) needs its
+    pieces in the page and its loader in the script, and the legal pages must say so as long as it is there (and only then)."""
     page, script = os.path.join(ROOT, CONTACT_PAGE), os.path.join(ROOT, CONTACT_JS)
     if not os.path.exists(page):
         return
@@ -361,6 +362,25 @@ def check_contact_form():
         value = re.search(r'\svalue="([^"]*)"', m.group(1))
         if value and value.group(1) and html.unescape(value.group(1)) != plain(m.group(2)):
             problems.append(f'{CONTACT_PAGE}: option value="{value.group(1)}" must be the French text of the option ("{plain(m.group(2))}")')
+
+    # anti-spam check: <div data-captcha="true"> + its messages in the page, the loader of Web3Forms in the script, hCaptcha in the legal pages
+    text = read(page)
+    widget = 'data-captcha="true"' in text
+    if widget:
+        if os.path.exists(script) and 'web3forms.com/client/script.js' not in read(script):
+            problems.append(f'{CONTACT_JS}: the page has the anti-spam check (data-captcha="true") but the script does not load https://web3forms.com/client/script.js')
+        for needed in ('cf-captcha-box', 'cf-captcha-err', 'cf-captcha-missing'):
+            if f'id="{needed}"' not in text:
+                problems.append(f'{CONTACT_PAGE}: the anti-spam check needs the element id="{needed}"')
+    for legal in ('politique-confidentialite.html', 'mentions-legales.html'):
+        path = os.path.join(ROOT, legal)
+        if not os.path.exists(path):
+            continue
+        says = 'hcaptcha' in read(path).lower()
+        if widget and not says:
+            problems.append(f'{legal}: must tell that the contact form uses hCaptcha (the page {CONTACT_PAGE} loads it)')
+        if says and not widget:
+            problems.append(f'{legal}: speaks of hCaptcha but {CONTACT_PAGE} has no anti-spam check (<div data-captcha="true">) any more')
 
 
 def main():

@@ -221,6 +221,15 @@ main img{color:transparent}
 .form-field [aria-invalid="true"]{border-color:#b3261e;box-shadow:inset 4px 0 0 #b3261e}
 .field-error{margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.4;color:#b3261e}
 .hp-field{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.captcha-field{margin-top:22px}
+.captcha-label{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.captcha-label .req{color:#b3261e}
+.captcha-box{max-width:100%;min-height:78px;scroll-margin-top:120px}
+.captcha-box.is-compact{min-height:144px}
+.captcha-box:focus{outline:none}
+.captcha-box:focus-visible{outline:2px solid var(--dark);outline-offset:2px}
+.captcha-box.is-invalid{box-shadow:-4px 0 0 #b3261e}
+.captcha-field .field-error,.captcha-field .form-error{margin-top:10px}
 .form-privacy{margin:22px 0 0;font-size:13px;line-height:1.6;color:#586166}
 .form-privacy a{color:var(--ink);font-weight:700}
 .form-actions{margin-top:22px}
@@ -246,6 +255,7 @@ main img{color:transparent}
   .contact-card h2{font-size:26px}
   .form-grid{grid-template-columns:minmax(0,1fr);gap:18px}
   .form-field input,.form-field select,.form-field textarea{scroll-margin-top:108px}
+  .captcha-box{scroll-margin-top:108px}
   .form-success{scroll-margin-top:98px}
 }
 

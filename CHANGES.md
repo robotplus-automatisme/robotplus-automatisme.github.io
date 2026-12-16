@@ -1,3 +1,119 @@
+# Update — 16 December 2026 (hCaptcha anti-spam check on the contact form)
+
+As you asked: the contact form now asks the visitor to pass an **hCaptcha** check before the message is sent. It is the captcha of the free
+plan of Web3Forms: no hCaptcha account and no key of your own. **One step has to be done by you in the Web3Forms dashboard** (next section):
+until it is done, the page shows and requires the check, but Web3Forms does not verify it. Only the website was changed: the document
+templates, the mailing files and the 112 PDF brochures were not touched.
+
+## What you must do on Web3Forms (in this order)
+
+1. **Publish this version of the site first**, then open the contact page and check that the box *Contrôle anti-spam* (the hCaptcha
+   checkbox) is shown above the yellow *Envoyer le message* button.
+2. Sign in at https://app.web3forms.com with the account that holds the ROBOTPLUS access key, and click the form of that key.
+3. **Enable hCaptcha as the preferred captcha of the form**, and in the form settings make sure that hCaptcha is the selected
+   **Block Spam** option; save. (These are the words of Web3Forms' own page about it,
+   https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha; the dashboard could not be opened from where the
+   site was prepared, so a label may be a little different.)
+4. There is nothing to copy anywhere: the free plan uses the shared hCaptcha key of Web3Forms, which the Web3Forms script puts in the page.
+5. **Test on the published site** (not from a file on your computer, nor `localhost`: hCaptcha may refuse to run there): tick the box, send a
+   message and check that it arrives in the ROBOTPLUS mailbox and that *Reply* answers the visitor.
+
+The order matters. If hCaptcha is switched on in the dashboard while the previous page (without the check) is still published, Web3Forms
+refuses every message. The other way round is harmless: with the new page published and the dashboard switch still off, the form works as
+before, only nothing refuses a robot that skips the check. Once the switch is on, Web3Forms also refuses the messages that robots post
+straight to its address with the (public) access key, which the check in the page alone cannot prevent.
+
+## What visitors see
+
+- In the form, after the *Message* field and before the sentence about the data: a **box *Contrôle anti-spam* \*** with the hCaptcha
+  checkbox. It is shown in the language of the page when the page is loaded (the 7 languages; if the visitor changes the language of the
+  page afterwards, the box keeps its language until the page is reloaded), and in its *compact* version when the form is very narrow (box
+  narrower than 310 px).
+- If the visitor presses *Envoyer le message* without having passed the check, nothing is sent: a message under the box asks to validate
+  it (*Merci de valider le contrôle anti-spam ci-dessus avant d'envoyer votre message.*, in the 7 languages) and the box gets the focus.
+  The other fields are checked first, as before.
+- If the box cannot be shown (content blocker, network, hCaptcha unreachable), a notice appears after a few seconds: wait, allow the check
+  in the blocker and reload the page, or call +33 4 50 96 38 28.
+- After a refusal (service unreachable, message refused, expired check) the box is reset: an hCaptcha answer can be used only once and
+  expires after a couple of minutes, so the visitor ticks it again. The message typed is kept.
+- The sentence under the form says that the anti-spam check is provided by hCaptcha, with the link to the privacy policy (7 languages).
+
+## How the form is sent now
+
+- The answer of the check goes with the message in the field `h-captcha-response`. The message is now posted as **multipart form data**,
+  like a normal browser form (it was JSON before), which is the way Web3Forms documents for the captcha. The fields are the same.
+- The hidden field for robots comes first: a robot that fills it is not asked for the check and nothing is sent (the script pretends it worked).
+- The access key is unchanged.
+
+## Legal notice and privacy policy (to read)
+
+hCaptcha is operated by Intuition Machines, Inc. (United States). It is loaded **only on the contact page** (never on the home page, the
+solution pages or the legal pages), through the Web3Forms script, and it handles data of the visitor's browser (IP address, browser and
+device information, interaction with the check). The texts were written from the documents of hCaptcha and from the CNIL's page on
+captchas (a captcha whose only purpose is the security of the site may be used without consent if the provider does not reuse the data
+for its own purposes; hCaptcha says that it acts as a processor for the sites that use it and that it takes part in the EU-US Data
+Privacy Framework). They are a proposal: **read them, and check with your adviser**, in particular because hCaptcha may store cookies or
+technical data in the visitor's browser and the site has no cookie banner.
+
+- *Politique de confidentialité* (French page, date 16 décembre 2026): § 2 (the check processes the technical data of the visitor, ROBOTPLUS
+  has no access to them), § 3 (legitimate interest: protect the form and the mailbox), § 4 (hCaptcha, Intuition Machines, Inc., Data Privacy
+  Framework, link to its policy), § 5 (retention: Web3Forms, hCaptcha), § 6 (**the sentence of the previous update, *sending the form sets
+  no cookie*, is replaced**: hCaptcha may read or store cookies and technical data of `hcaptcha.com`, on the contact page only).
+- *Mentions légales* (date 16 décembre 2026): the *Données personnelles* paragraph and the *Cookies et stockage local* paragraph say the same,
+  briefly, with a link to the policy.
+- If you prefer a form without third-party service: remove the check (README, *Contact form*) and its sentences in these two pages;
+  the honeypot and the Web3Forms spam filter stay.
+
+## Files
+
+| File | Change |
+|---|---|
+| `contact.html` | the *Contrôle anti-spam* box (`<div class="h-captcha" data-captcha="true">`) and its two messages; the sentence under the form |
+| `assets/js/contact.js` | loads the Web3Forms script (contact page only), requires the answer of the check, posts form data, resets the check after a refusal, notice when the box is blocked (`?v=3e22a397`) |
+| `assets/css/site.css` | styles of the box, its label, its error state and focus (`?v=7146c557`) |
+| `assets/js/i18n.js` | 3 new keys `contact.captcha`, `contact.err.captcha`, `contact.captcha_missing`; `contact.privacy` rewritten; the 6 translations (`?v=262b9298`) |
+| `politique-confidentialite.html`, `mentions-legales.html` | texts above |
+| `tools/update_site.py` | new checks (see *For maintenance*) |
+| `index.html`, `404.html`, `solutions/*.html` (15) | only the new `?v=` stamps of the stylesheet and scripts |
+| `README.md`, `CHANGES.md` | section *Contact form* (the anti-spam check, how to switch it on and off); this entry |
+
+## Not changed, to know
+
+- **The dashboard switch cannot be done from the website**: it is the step above. Until then nothing refuses a message without a valid check.
+- **The real services could not be reached from where the site was prepared** (Web3Forms and hCaptcha are blocked there). The page and the
+  script were tested against a simulation made from the documentation and from the Web3Forms script, so **the first real message on the
+  published site is the real test**. If the box does not appear there, or if every message is refused after step 3, tell me what the page
+  says (and which browser): the cause is then something the simulation could not show.
+- hCaptcha asks some visitors to solve a puzzle. The less visible options (reCAPTCHA v3, Cloudflare Turnstile) are in the paid plans of
+  Web3Forms. Content blockers and some strict tracking-protection modes block hCaptcha: those visitors see the notice with the telephone number.
+- The free plan stays at 250 messages a month; the 112 PDF brochures still print the former address (see the previous entry).
+
+## For maintenance
+
+- `python3 tools/update_site.py --check` now also checks that the contact page and the script agree about the check (the Web3Forms script
+  is referenced, the three ids of the box and its messages exist), and that the two legal pages speak of hCaptcha **if and only if** the
+  page has the box.
+- To remove the check: README, *Contact form* (delete the block `<div class="captcha-field">…</div>` of `contact.html`, switch hCaptcha off
+  in the dashboard, remove the paragraphs about hCaptcha of the two legal pages). `contact.js` then works without it.
+
+## Checks
+
+- `python3 -I tools/update_site.py --check`: 20 pages, 0 would change, nothing reported.
+- Layout check (the logic of `tools/check_layout.py`, with local fonts and the widget simulated): 1666 page views (17 pages, 7 languages,
+  14 widths from 320 to 1920 px), 0 problems.
+- The form was tried in Chromium with Web3Forms and hCaptcha simulated (nothing was really sent): 178 checks, 0 failed. They cover the
+  fields and the unsolved check (message, focus, `aria-describedby`, position under the sticky header, at 1280 and 390 px), the check
+  solved then expired, the content of the message sent (11 fields incl. `h-captcha-response`, multipart, no cookie), the honeypot, the
+  failures (refused, HTTP error, network, slow service, service that refuses the check) with the box reset, the box blocked or late
+  (notice, then it disappears when the box appears), the box removed from the page, the language passed to hCaptcha for each of the 7
+  languages, the 7 translations of every text, the keyboard order, the width of the box from 320 to 1280 px (compact version under 310 px,
+  no sideways scroll) and axe-core (WCAG 2.2 AA and best practices) in 9 states (desktop, phone and 360 px compact; empty, with the
+  errors, failure, notice, success): 0 violations.
+- Search of the published files for an e-mail address or `mailto:`: none.
+- Date of the legal notice: 16 décembre 2026 (the policy carries the same date).
+
+---
+
 # Update — 16 December 2026 (contact form instead of the e-mail address)
 
 As you asked: the e-mail address is no longer written anywhere on the website, and *Contact* / *Nous contacter* open a contact form whose

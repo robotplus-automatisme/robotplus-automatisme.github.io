@@ -110,8 +110,8 @@ needed. The commands below are run from this folder (Python 3 is enough; `resize
 
 The e-mail address of ROBOTPLUS is written **nowhere** on the site, so that robots cannot collect it: the *Contact* entry of
 the menu, the *Formulaire de contact* line of the footer and every *Nous contacter* button lead to `contact.html`, a page
-with a form (name, company, e-mail, telephone, subject, message). The form is sent with [Web3Forms](https://web3forms.com)
-(free plan), which e-mails it to ROBOTPLUS. The address is attached to an **access key** on their side; the key is the only
+with a form (name, company, e-mail, telephone, subject, message, anti-spam check). The form is sent with
+[Web3Forms](https://web3forms.com) (free plan), which e-mails it to ROBOTPLUS. The address is attached to an **access key** on their side; the key is the only
 thing written in the site (`assets/js/contact.js`). It is not a secret: all it allows is to send a message to ROBOTPLUS, like
 the form itself.
 
@@ -129,6 +129,40 @@ to it), get a new one (nobody but the owner of the mailbox can):
 If the key is empty or is the text `YOUR_ACCESS_KEY_HERE`, the form shows its *could not be sent* message (with the telephone number),
 sends nothing, and `python3 tools/update_site.py --check` reports it.
 
+**The anti-spam check (hCaptcha).** The form asks the visitor to pass an hCaptcha check ("Contrôle anti-spam") before the message
+is sent. It is the captcha of the free plan of Web3Forms: no hCaptcha account and no key of your own.
+
+*To switch it on* (a step that only the owner of the Web3Forms account can do, and without which nothing refuses a message that
+skips the check):
+
+1. Publish the site and open the contact page: the box *Contrôle anti-spam* with the hCaptcha checkbox must be there.
+2. Sign in at https://app.web3forms.com and open the form of the ROBOTPLUS access key.
+3. In its settings choose **hCaptcha** as the captcha of the form (*Captcha Protection*, or *preferred captcha*) and select it as
+   the **Block Spam** option, then save. (The labels may differ a little: Web3Forms' page about it is
+   https://docs.web3forms.com/getting-started/customizations/spam-protection/hcaptcha.)
+4. On the published site, tick the box, send a test message and check that it arrives. Test on the published site, not from a
+   file or `localhost`: hCaptcha may refuse to run there.
+
+Once it is on, Web3Forms refuses every message without a valid answer of the check, including those posted straight to its address
+with the (public) access key. If the page is published *after* the switch, or the switch is turned on while the old page (without the
+check) is still published, every message is refused: do the steps in the order above.
+
+*How it is made*:
+
+- `contact.html`: the element `<div class="h-captcha" data-captcha="true">` (inside `<div id="cf-captcha-box">`) and the two messages
+  `cf-captcha-err` (*complete the check above*) and `cf-captcha-missing` (*the check is not showing*: telephone number given), texts
+  `contact.err.captcha` and `contact.captcha_missing`, as for the other fields.
+- `assets/js/contact.js` loads `https://web3forms.com/client/script.js` (only on this page). That loader finds the `<div
+  data-captcha="true">`, gives it the shared site key of the free plan and brings hCaptcha, in the language of the page (`data-lang`),
+  *compact* on a very narrow screen. The script refuses to send while the check is not passed (a robot that fills the hidden field
+  is not asked for it), and sends the answer with the message in the field `h-captcha-response`; the form is sent as multipart form
+  data, like a browser form. After a refusal the check is reset (an answer can be used once). When the check cannot be loaded (content
+  blocker, network) the visitor reads a notice with the telephone number.
+- To **remove** the check: delete the block `<div class="captcha-field">…</div>` of `contact.html`, switch hCaptcha off in the Web3Forms
+  dashboard (otherwise every message is refused), and remove the paragraphs about hCaptcha from the two legal pages.
+- Other options exist in the paid plans of Web3Forms (reCAPTCHA v3, Cloudflare Turnstile: less visible for visitors than the hCaptcha
+  puzzles); they need another loader and another field, see https://docs.web3forms.com.
+
 **How it works**
 
 - The page is plain HTML. The form has no `action`: the script `assets/js/contact.js` checks the four required fields
@@ -142,13 +176,13 @@ sends nothing, and `python3 tools/update_site.py --check` reports it.
   option is what is written in the e-mail (*Site ROBOTPLUS — Robotique — <name>*): `python3 tools/update_site.py --check`
   verifies that the `value` of each option is the same as its text. To add a domain, add an `<option>` with
   `data-solution="<name of the page>"` (the contact strips use it) and a key `card.<name>.title`.
-- Free plan of Web3Forms: 250 messages a month, no restriction of the key to a domain (that one is in the paid plans). Against
-  more spam: Web3Forms offers hCaptcha on the free plan (the widget has to be added to `contact.html` and its answer sent with the
-  message: see https://docs.web3forms.com), or ask for a new key and replace the old one.
+- Free plan of Web3Forms: 250 messages a month, no restriction of the key to a domain (that one is in the paid plans). If robots
+  abuse the key all the same, ask for a new key and replace the old one (see *The access key* above).
 - `python3 tools/update_site.py --check` also reports an e-mail address or a `mailto:` link written in a page, a script or
   a stylesheet, so that nobody puts the address back by mistake.
-- The legal notice and the privacy policy describe the form and name Web3Forms as a recipient of the messages (§ 4 of the
-  policy). If another service is chosen one day, change these two pages.
+- The legal notice and the privacy policy describe the form, name Web3Forms as a recipient of the messages (§ 4 of the policy) and
+  describe the hCaptcha check (§ 2, 3, 4, 5 and 6 of the policy). If another service is chosen one day, change these two pages;
+  `python3 tools/update_site.py --check` reports them when they speak of hCaptcha and the form has none (or the reverse).
 - **Not changed**: the 112 PDF brochures of `assets/brochures/` and `tools/brochures/make_brochures.py` still print the former
   address (`tools/brochures/README.md`), and so do the earlier commits of the repository (the repository is public).
 
